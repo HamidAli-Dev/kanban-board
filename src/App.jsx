@@ -1,12 +1,11 @@
+import KanbanBoard from './pages/KanbanBoard';
+import DragDropProvider from './components/DragDropProvider';
+
 function App() {
   return (
-    <>
-      <div>
-        <h1 className="text-3xl font-bold underline text-indigo-600 text-center">
-          Hello world!
-        </h1>
-      </div>
-    </>
+    <DragDropProvider>
+      <KanbanBoard />
+    </DragDropProvider>
   );
 }
 
