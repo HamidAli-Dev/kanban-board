@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useDrag, useDrop } from 'react-dnd';
+import { useDrag, useDrop } from "react-dnd";
 
 const TaskCard = ({ task, index, onEdit, onDelete, onMove }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -7,7 +7,7 @@ const TaskCard = ({ task, index, onEdit, onDelete, onMove }) => {
   const ref = useRef(null);
 
   const [{ isDragging }, drag] = useDrag({
-    type: 'task',
+    type: "task",
     item: { id: task.id, title: task.title, index },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -15,27 +15,29 @@ const TaskCard = ({ task, index, onEdit, onDelete, onMove }) => {
   });
 
   const [, drop] = useDrop({
-    accept: 'task',
+    accept: "task",
     hover: (item, monitor) => {
-      if (!ref.current) return;
-      
+      if (!ref.current || !onMove) return;
+
       const dragIndex = item.index;
       const hoverIndex = index;
-      
+
       if (dragIndex === hoverIndex) return;
-      
-      const hoverBoundingRect = ref.current?.getBoundingClientRect();
-      const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
+
+      const hoverBoundingRect = ref.current.getBoundingClientRect();
+      const hoverMiddleY =
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
       const clientOffset = monitor.getClientOffset();
+
+      if (!clientOffset) return;
+
       const hoverClientY = clientOffset.y - hoverBoundingRect.top;
-      
+
       if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) return;
       if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) return;
-      
-      if (onMove) {
-        onMove(dragIndex, hoverIndex);
-        item.index = hoverIndex;
-      }
+
+      onMove(dragIndex, hoverIndex);
+      item.index = hoverIndex;
     },
   });
 
@@ -49,10 +51,10 @@ const TaskCard = ({ task, index, onEdit, onDelete, onMove }) => {
   };
 
   return (
-    <div 
+    <div
       ref={ref}
       className={`backdrop-blur-sm bg-slate-700/40 border border-slate-600/50 rounded-lg p-3 cursor-grab hover:bg-slate-700/60 transition-all duration-200 hover:shadow-lg hover:shadow-cyan-500/10 group ${
-        isDragging ? 'opacity-50 cursor-grabbing' : ''
+        isDragging ? "opacity-50 cursor-grabbing" : ""
       }`}
     >
       {isEditing ? (

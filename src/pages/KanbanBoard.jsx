@@ -105,42 +105,50 @@ const KanbanBoard = () => {
   };
 
   const moveTask = (taskId, targetColumnId, targetIndex = null) => {
-    let sourceColumnId = null;
-    let task = null;
-    let sourceIndex = null;
+    setColumns((prevColumns) => {
+      let sourceColumnId = null;
+      let task = null;
+      let sourceIndex = null;
 
-    columns.forEach((col) => {
-      const foundIndex = col.tasks.findIndex((t) => t.id === taskId);
-      if (foundIndex !== -1) {
-        sourceColumnId = col.id;
-        task = col.tasks[foundIndex];
-        sourceIndex = foundIndex;
-      }
-    });
+      prevColumns.forEach((col) => {
+        const foundIndex = col.tasks.findIndex((t) => t.id === taskId);
+        if (foundIndex !== -1) {
+          sourceColumnId = col.id;
+          task = col.tasks[foundIndex];
+          sourceIndex = foundIndex;
+        }
+      });
 
-    if (sourceColumnId) {
-      setColumns(
-        columns.map((col) => {
-          if (col.id === sourceColumnId) {
-            const newTasks = col.tasks.filter((t) => t.id !== taskId);
-            if (sourceColumnId === targetColumnId && targetIndex !== null) {
-              newTasks.splice(targetIndex, 0, task);
-            }
-            return { ...col, tasks: newTasks };
-          }
-          if (col.id === targetColumnId && sourceColumnId !== targetColumnId) {
+      if (!sourceColumnId || !task) return prevColumns;
+
+      return prevColumns.map((col) => {
+        if (col.id === sourceColumnId && sourceColumnId === targetColumnId) {
+          if (targetIndex !== null && targetIndex !== sourceIndex) {
             const newTasks = [...col.tasks];
-            if (targetIndex !== null) {
-              newTasks.splice(targetIndex, 0, task);
-            } else {
-              newTasks.push(task);
-            }
+            newTasks.splice(sourceIndex, 1);
+            newTasks.splice(targetIndex, 0, task);
             return { ...col, tasks: newTasks };
           }
           return col;
-        })
-      );
-    }
+        }
+
+        if (col.id === sourceColumnId) {
+          return { ...col, tasks: col.tasks.filter((t) => t.id !== taskId) };
+        }
+
+        if (col.id === targetColumnId) {
+          const newTasks = [...col.tasks];
+          if (targetIndex !== null) {
+            newTasks.splice(targetIndex, 0, task);
+          } else {
+            newTasks.push(task);
+          }
+          return { ...col, tasks: newTasks };
+        }
+
+        return col;
+      });
+    });
   };
 
   return (
